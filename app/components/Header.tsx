@@ -1,10 +1,13 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useCookies } from "react-cookie";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { logoutUser, selectAuth } from "@/redux/features/myFunction";
 import { AUTH_COOKIE_LIST } from "../../utils/authCookies";
+
+const emptySubscribe = () => () => {};
 
 interface HeaderProps {
   onRefresh?: () => void;
@@ -15,6 +18,12 @@ export default function Header({ onRefresh, isRefreshing }: HeaderProps) {
   const auth = useAppSelector(selectAuth);
   const dispatch = useAppDispatch();
   const [, , removeCookie] = useCookies([...AUTH_COOKIE_LIST]);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const showAuthenticated = isClient && auth.isAuthenticated;
 
   const handleLogout = () => {
     for (const cookieName of AUTH_COOKIE_LIST) {
@@ -60,24 +69,24 @@ export default function Header({ onRefresh, isRefreshing }: HeaderProps) {
           aria-label="Primary navigation"
           className="hidden items-center gap-7 md:flex"
         >
-          <a
-            href="#featured"
+          <Link
+            href="/#featured"
             className="text-sm font-medium text-[#4a4640] transition-colors hover:text-[#1b4332]"
           >
             Featured
-          </a>
-          <a
-            href="#stories"
+          </Link>
+          <Link
+            href="/blogs"
             className="text-sm font-medium text-[#4a4640] transition-colors hover:text-[#1b4332]"
           >
-            Latest Blogs
-          </a>
-          <a
-            href="#partners"
+            All Blogs
+          </Link>
+          <Link
+            href="/#partners"
             className="text-sm font-medium text-[#4a4640] transition-colors hover:text-[#1b4332]"
           >
             Partner Hotels
-          </a>
+          </Link>
           <Link
             href="/dashboard"
             prefetch={false}
@@ -114,7 +123,7 @@ export default function Header({ onRefresh, isRefreshing }: HeaderProps) {
             </button>
           )}
 
-          {auth.isAuthenticated ? (
+          {showAuthenticated ? (
             <div className="flex items-center gap-2">
               <Link
                 href="/dashboard"

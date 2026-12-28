@@ -435,26 +435,129 @@ const initialState: BlogsState = {
   },
 };
 
+const FALLBACK_BLOG_IMAGES = [
+  "/blogs/blogOne.webp",
+  "/blogs/blogtwo.webp",
+  "/blogs/blogthree.jpeg",
+  "/blogs/blogfour.webp",
+];
+
 /**
- * Async thunk to fetch hotel blog stories into the Redux store.
+ * Convert an ApiBlogPost returned by the backend into the PlaceBlog shape
+ * used by HeroFeature, BlogGrid, and BlogReaderModal.
+ */
+export function mapApiBlogToPlaceBlog(
+  blog: ApiBlogPost,
+  index: number
+): PlaceBlog {
+  const locationText = blog.location?.trim() || "India";
+  const [cityPart, ...districtParts] = locationText.split(",");
+  const city = cityPart?.trim() || locationText;
+  const district = districtParts.join(",").trim();
+  const propertyName =
+    blog.propertyName?.trim() || blog.publishedBy?.trim() || "Partner Property";
+  const categoryRaw = blog.category?.trim() || "HOTEL";
+  const propertyType =
+    categoryRaw.charAt(0).toUpperCase() + categoryRaw.slice(1).toLowerCase();
+  const rawImage = blog.coverImageUrl?.trim() || "";
+  const image =
+    rawImage && (/^https?:\/\//i.test(rawImage) || rawImage.startsWith("/"))
+      ? rawImage
+      : FALLBACK_BLOG_IMAGES[index % FALLBACK_BLOG_IMAGES.length];
+  const tags = (blog.tags ?? []).map((t) => t.replace(/^#+/, "")).filter(Boolean);
+
+  return {
+    id: index + 1,
+    name: propertyName,
+    slug: blog.id || `blog-${index + 1}`,
+    place: city,
+    location: {
+      city,
+      district,
+      state: "",
+      country: "",
+      address: blog.address?.trim() || locationText,
+    },
+    propertyType,
+    category: blog.badgeLabel?.trim() || propertyType,
+    description: blog.excerpt?.trim() || "",
+    highlights: blog.highlights ?? [],
+    amenities: blog.amenities ?? [],
+    blog: {
+      title: blog.title?.trim() || "Untitled Story",
+      excerpt: blog.excerpt?.trim() || "",
+      content: blog.content?.trim() || "",
+      tags,
+    },
+    website: blog.bookingUrl?.trim() || null,
+    image,
+  };
+}
+
+export interface FetchPublicBlogsParams {
+  category?: string;
+  page?: number;
+  limit?: number;
+  tag?: string;
+  search?: string;
+  simulateError?: boolean;
+}
+
+/**
+ * Async thunk to fetch public ACTIVE and APPROVED hotel blog stories
+ * from GET /api/v1/blogs/public (no token required) with optional filters.
  * Tracks pending -> fulfilled | rejected lifecycle states via extraReducers.
  */
 export const fetchBlogs = createAsyncThunk<
   PlaceBlog[],
-  { simulateError?: boolean } | void,
+  FetchPublicBlogsParams | void,
   { rejectValue: string }
 >("blogs/fetchBlogs", async (options, { rejectWithValue }) => {
   try {
-    // Brief simulated latency so the UI displays the pending loading state
-    await new Promise((resolve) => setTimeout(resolve, 400));
-
     if (options?.simulateError) {
       throw new Error(
         "Unable to load hotel stories right now. Please try again."
       );
     }
 
-    return INITIAL_PLACES_DATA;
+    const params = new URLSearchParams();
+    if (options?.category?.trim()) {
+      params.set("category", options.category.trim().toUpperCase());
+    }
+    if (options?.tag?.trim()) {
+      params.set("tag", options.tag.trim());
+    }
+    if (options?.search?.trim()) {
+      params.set("search", options.search.trim());
+    }
+    params.set("page", String(options?.page ?? 1));
+    params.set("limit", String(options?.limit ?? 20));
+
+    const baseUrl = buildApiUrl(API_ENDPOINTS.blogs.public);
+    const url = `${baseUrl}?${params.toString()}`;
+
+    const response = await fetch(url, {
+      method: "GET",
+    });
+
+    const contentType = response.headers.get("content-type") ?? "";
+    let data: unknown = null;
+
+    if (contentType.includes("application/json")) {
+      data = await response.json();
+    } else {
+      const text = await response.text();
+      data = text ? { message: text } : null;
+    }
+
+    if (!response.ok) {
+      return rejectWithValue(
+        extractApiErrorMessage(data, response.status, "Fetch blogs")
+      );
+    }
+
+    const apiItems = extractBlogsArray(data);
+    return apiItems.map((blog, index) => mapApiBlogToPlaceBlog(blog, index));
   } catch (error) {
     const message =
       error instanceof Error

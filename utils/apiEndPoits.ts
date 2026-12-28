@@ -100,6 +100,8 @@ export const API_ENDPOINTS = {
     cancel: (id: string) => `/api/v1/bookings/${encodeURIComponent(id)}/cancel`,
   },
   blogs: {
+    /** GET — List all ACTIVE and APPROVED blogs (public, no token required) */
+    public: "/api/v1/blogs/public",
     /** POST — Create a blog post as the logged-in hotel (Bearer, CreateBlogDto) */
     create: "/api/v1/blogs",
     /** GET — List blogs for the authenticated user / hotel (Bearer) */

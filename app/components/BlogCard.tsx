@@ -21,6 +21,7 @@ export default function BlogCard({ place, onReadStory }: BlogCardProps) {
           src={place.image}
           alt={`${place.name} — ${place.blog.title}`}
           fill
+          unoptimized={/^https?:\/\//i.test(place.image)}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
@@ -44,7 +45,7 @@ export default function BlogCard({ place, onReadStory }: BlogCardProps) {
             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
             <circle cx="12" cy="10" r="3" />
           </svg>
-          {place.location.city}, {place.location.state}
+          {[place.location.city, place.location.state].filter(Boolean).join(", ")}
         </span>
       </button>
 

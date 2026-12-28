@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 interface CategoryFilterBarProps {
   destinations: string[];
   activeFilter: string;
@@ -19,6 +21,8 @@ export default function CategoryFilterBar({
   onFilterChange,
   onSearchChange,
 }: CategoryFilterBarProps) {
+
+
   return (
     <section
       id="stories"
@@ -35,16 +39,15 @@ export default function CategoryFilterBar({
             </h2>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e7e2d9] bg-white px-3 py-1 text-[11px] font-medium text-[#5e5a54]">
               <span
-                className={`h-2 w-2 rounded-full ${
-                  status === "pending"
+                className={`h-2 w-2 rounded-full ${status === "pending"
                     ? "animate-pulse bg-amber-500"
                     : status === "rejected"
                       ? "bg-red-500"
                       : "bg-emerald-600"
-                }`}
+                  }`}
               />
               {status === "pending"
                 ? "Fetching stories…"
@@ -52,6 +55,26 @@ export default function CategoryFilterBar({
                   ? "Sync failed"
                   : `${totalResults} ${totalResults === 1 ? "story" : "stories"} published`}
             </span>
+
+            <Link
+              href="/blogs"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#1b4332]/25 bg-[#edf3ef] px-4 py-1.5 text-xs font-semibold text-[#1b4332] shadow-xs transition-all hover:border-[#1b4332] hover:bg-[#1b4332] hover:text-[#faf9f6]"
+            >
+              <span>View All Blogs</span>
+              <svg
+                className="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </Link>
           </div>
         </div>
 
@@ -65,11 +88,10 @@ export default function CategoryFilterBar({
                   key={dest}
                   type="button"
                   onClick={() => onFilterChange(dest)}
-                  className={`shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
-                    isActive
+                  className={`shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-xs font-medium transition-all ${isActive
                       ? "bg-[#171614] text-[#faf9f6] shadow-xs"
                       : "border border-[#e2dcd1] bg-white text-[#5e5a54] hover:border-[#1b4332]/40 hover:text-[#171614]"
-                  }`}
+                    }`}
                 >
                   {dest}
                 </button>
