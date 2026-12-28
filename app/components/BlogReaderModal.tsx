@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { PlaceBlog } from "@/redux/features/myFunction";
 
@@ -27,9 +28,9 @@ export default function BlogReaderModal({
     };
   }, [place, onClose]);
 
-  if (!place) return null;
+  if (!place || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -69,6 +70,7 @@ export default function BlogReaderModal({
             src={place.image}
             alt={`${place.name} — ${place.blog.title}`}
             fill
+            unoptimized={/^https?:\/\//i.test(place.image)}
             sizes="(max-width: 1024px) 100vw, 896px"
             className="object-cover"
           />
@@ -244,6 +246,7 @@ export default function BlogReaderModal({
           </aside>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

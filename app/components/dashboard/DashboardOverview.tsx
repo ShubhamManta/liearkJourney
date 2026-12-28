@@ -16,7 +16,6 @@ import InquiryTrendChart from "./InquiryTrendChart";
 export default function DashboardOverview() {
   const dispatch = useAppDispatch();
   const {
-    darkMode,
     searchQuery,
     revenueRange,
     weeklyRevenue,
@@ -57,89 +56,71 @@ export default function DashboardOverview() {
 
   return (
     <div className="space-y-6">
-      {/* Row 1: 4 Signature KPI Cards (Reference Style) */}
+      {/* Row 1: 4 Bordered & Elevated KPI Cards */}
       <section
         aria-label="Key metrics"
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
-        {/* KPI 1 — Electric Lime Highlight */}
+        {/* KPI 1 — Sage Highlight */}
         <div
-          className="animate-fade-up flex flex-col justify-between rounded-[24px] bg-[#dcf763] p-6 text-[#181726] transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+          className="animate-fade-up flex flex-col justify-between rounded-[20px] border border-[#c8dbd0] bg-[#edf3ef] p-6 text-[#171614] shadow-[0_6px_22px_-10px_rgba(27,67,50,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(27,67,50,0.28)]"
           style={{ animationDelay: "0ms" }}
         >
-          <p className="text-xs font-semibold text-[#181726]/75">Occupancy</p>
-          <p className="mt-3 text-4xl font-bold tracking-tight">
+          <p className="text-xs font-semibold tracking-wide text-[#1b4332] uppercase">
+            Occupancy
+          </p>
+          <p className="mt-3 text-4xl font-bold tracking-tight text-[#171614]">
             <AnimatedCounter value={84} suffix="%" />
           </p>
-          <p className="mt-2 text-xs font-medium text-[#181726]/75">
+          <p className="mt-2 border-t border-[#c8dbd0]/70 pt-2 text-xs font-medium text-[#3c5947]">
             76 of 90 rooms · {places.length} partner hotels
           </p>
         </div>
 
-        {/* KPI 2 — Soft Neutral */}
+        {/* KPI 2 — Crisp White */}
         <div
-          className={`animate-fade-up flex flex-col justify-between rounded-[24px] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
-            darkMode ? "border border-white/8 bg-[#1b1b29]" : "bg-[#f4f5f7]"
-          }`}
+          className="animate-fade-up flex flex-col justify-between rounded-[20px] border border-[#dcd6cc] bg-white p-6 text-[#171614] shadow-[0_6px_22px_-10px_rgba(23,22,20,0.1)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(23,22,20,0.16)]"
           style={{ animationDelay: "60ms" }}
         >
-          <p
-            className={`text-xs font-semibold ${
-              darkMode ? "text-zinc-400" : "text-[#6f7384]"
-            }`}
-          >
+          <p className="text-xs font-semibold tracking-wide text-[#6e6961] uppercase">
             Total inquiries
           </p>
           <p className="mt-3 text-4xl font-bold tracking-tight">
             <AnimatedCounter value={inquiries.length + 138} />
           </p>
-          <p
-            className={`mt-2 text-xs font-medium ${
-              darkMode ? "text-zinc-400" : "text-[#6f7384]"
-            }`}
-          >
+          <p className="mt-2 border-t border-[#ebe6dd] pt-2 text-xs font-medium text-[#787269]">
             {unreadInquiriesCount} unread · {openInquiriesCount} awaiting reply
           </p>
         </div>
 
-        {/* KPI 3 — Soft Neutral */}
+        {/* KPI 3 — Crisp White */}
         <div
-          className={`animate-fade-up flex flex-col justify-between rounded-[24px] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
-            darkMode ? "border border-white/8 bg-[#1b1b29]" : "bg-[#f4f5f7]"
-          }`}
+          className="animate-fade-up flex flex-col justify-between rounded-[20px] border border-[#dcd6cc] bg-white p-6 text-[#171614] shadow-[0_6px_22px_-10px_rgba(23,22,20,0.1)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(23,22,20,0.16)]"
           style={{ animationDelay: "120ms" }}
         >
-          <p
-            className={`text-xs font-semibold ${
-              darkMode ? "text-zinc-400" : "text-[#6f7384]"
-            }`}
-          >
+          <p className="text-xs font-semibold tracking-wide text-[#6e6961] uppercase">
             Bookings revenue
           </p>
           <p className="mt-3 text-4xl font-bold tracking-tight">
             <AnimatedCounter value={totalRevenue + 29200} prefix="$" />
           </p>
-          <p className="mt-2 text-xs font-semibold text-emerald-600">
+          <p className="mt-2 border-t border-[#ebe6dd] pt-2 text-xs font-semibold text-[#1b4332]">
             +14% vs last month · {bookings.length} active orders
           </p>
         </div>
 
-        {/* KPI 4 — Deep Obsidian Contrast */}
+        {/* KPI 4 — Warm Cream */}
         <div
-          className={`animate-fade-up flex flex-col justify-between rounded-[24px] p-6 text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
-            darkMode
-              ? "border border-[#dcf763]/30 bg-[#0d0d14]"
-              : "bg-[#181726]"
-          }`}
+          className="animate-fade-up flex flex-col justify-between rounded-[20px] border border-[#e6d1b3] bg-[#fbf3ea] p-6 text-[#171614] shadow-[0_6px_22px_-10px_rgba(154,91,37,0.2)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-12px_rgba(154,91,37,0.28)]"
           style={{ animationDelay: "180ms" }}
         >
-          <p className="text-xs font-semibold text-zinc-400">
-            Pending invoices &amp; stays
+          <p className="text-xs font-semibold tracking-wide text-[#9a5b25] uppercase">
+            Pending invoices
           </p>
-          <p className="mt-3 text-4xl font-bold tracking-tight text-white">
+          <p className="mt-3 text-4xl font-bold tracking-tight text-[#171614]">
             <AnimatedCounter value={pendingBookings.length} />
           </p>
-          <p className="mt-2 text-xs font-medium text-[#dcf763]">
+          <p className="mt-2 border-t border-[#e6d1b3]/80 pt-2 text-xs font-medium text-[#7a4b21]">
             ${pendingAmount.toLocaleString()} due · {upcomingEvents.length}{" "}
             upcoming items
           </p>
@@ -152,81 +133,58 @@ export default function DashboardOverview() {
           <WeeklyRevenueChart
             data={activeRevenueData}
             range={revenueRange}
-            darkMode={darkMode}
             onRangeChange={(range) => dispatch(setRevenueRange(range))}
           />
         </div>
 
         <div
-          className={`animate-fade-up flex flex-col rounded-[26px] p-6 sm:p-7 xl:col-span-5 ${
-            darkMode ? "border border-white/8 bg-[#1b1b29]" : "bg-[#f4f5f7]"
-          }`}
+          className="animate-fade-up flex flex-col rounded-[20px] border border-[#dcd6cc] bg-white p-6 shadow-[0_6px_24px_-12px_rgba(23,22,20,0.12)] transition-shadow duration-300 hover:shadow-[0_12px_30px_-14px_rgba(23,22,20,0.16)] sm:p-7 xl:col-span-5"
           style={{ animationDelay: "220ms" }}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 border-b border-[#ebe6dd] pb-4">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+              <h2 className="text-lg font-semibold tracking-tight text-[#171614] sm:text-xl">
                 Recent inquiries
               </h2>
-              <p
-                className={`mt-0.5 text-xs ${
-                  darkMode ? "text-zinc-400" : "text-[#747888]"
-                }`}
-              >
+              <p className="mt-0.5 text-xs text-[#787269]">
                 {unreadInquiriesCount} new guest messages today
               </p>
             </div>
             <Link
               href="/dashboard/messages"
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                darkMode
-                  ? "bg-white/10 text-[#dcf763] hover:bg-white/15"
-                  : "bg-white text-[#181726] shadow-xs hover:bg-[#181726] hover:text-[#dcf763]"
-              }`}
+              className="rounded-full border border-[#dcd6cc] bg-[#faf9f6] px-3.5 py-1.5 text-xs font-semibold text-[#1b4332] shadow-xs transition-all hover:border-[#c8dbd0] hover:bg-[#edf3ef]"
             >
               View all
             </Link>
           </div>
 
-          <div className="mt-5 space-y-2.5">
+          <div className="mt-4 space-y-2.5">
             {inquiries.slice(0, 4).map((inq) => (
               <Link
                 key={inq.id}
                 href="/dashboard/messages"
-                className={`group flex items-center gap-3.5 rounded-2xl p-3 transition-all ${
-                  darkMode
-                    ? "bg-white/5 hover:bg-white/10"
-                    : "bg-white hover:shadow-sm"
-                }`}
+                className="group flex items-center gap-3.5 rounded-xl border border-[#e6e1d8] bg-[#faf9f6] p-3 shadow-xs transition-all hover:border-[#c8dbd0] hover:bg-white hover:shadow-sm"
               >
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${inq.avatarColor}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/5 text-xs font-bold ${inq.avatarColor}`}
                 >
                   {inq.initials}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-sm font-semibold">
+                    <p className="truncate text-sm font-semibold text-[#171614]">
                       {inq.guestName}
                     </p>
-                    <span
-                      className={`shrink-0 text-[11px] ${
-                        darkMode ? "text-zinc-400" : "text-[#868a9a]"
-                      }`}
-                    >
+                    <span className="shrink-0 text-[11px] text-[#8a847b]">
                       {inq.time}
                     </span>
                   </div>
-                  <p
-                    className={`mt-0.5 truncate text-xs ${
-                      darkMode ? "text-zinc-400" : "text-[#6c7080]"
-                    }`}
-                  >
+                  <p className="mt-0.5 truncate text-xs text-[#6e6961]">
                     {inq.preview}
                   </p>
                 </div>
                 {inq.status === "Unread" && (
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#dcf763] ring-2 ring-[#181726]/20" />
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#9a5b25]" />
                 )}
               </Link>
             ))}
@@ -242,117 +200,79 @@ export default function DashboardOverview() {
             inquiriesCount={openInquiriesCount}
             upcomingCount={upcomingEvents.length}
             checkedInCount={checkedInCount}
-            darkMode={darkMode}
           />
         </div>
         <div className="xl:col-span-7">
-          <InquiryTrendChart data={activeRevenueData} darkMode={darkMode} />
+          <InquiryTrendChart data={activeRevenueData} />
         </div>
       </section>
 
-      {/* Row 4: Recent Bookings Table + Upcoming Things */}
+      {/* Row 4: Recent Bookings Data Table + Upcoming Things */}
       <section className="grid gap-5 xl:grid-cols-12">
-        {/* Bookings Table */}
+        {/* Bookings Data Table */}
         <div
-          className={`animate-fade-up rounded-[26px] p-6 sm:p-7 xl:col-span-8 ${
-            darkMode ? "border border-white/8 bg-[#1b1b29]" : "bg-[#f4f5f7]"
-          }`}
+          className="animate-fade-up overflow-hidden rounded-[20px] border border-[#dcd6cc] bg-white shadow-[0_6px_24px_-12px_rgba(23,22,20,0.12)] transition-shadow duration-300 hover:shadow-[0_12px_30px_-14px_rgba(23,22,20,0.16)] xl:col-span-8"
           style={{ animationDelay: "360ms" }}
         >
-          <div className="mb-5 flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 border-b border-[#e6e1d8] px-6 py-5 sm:px-7">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+              <h2 className="text-lg font-semibold tracking-tight text-[#171614] sm:text-xl">
                 Recent bookings
               </h2>
-              <p
-                className={`mt-0.5 text-xs ${
-                  darkMode ? "text-zinc-400" : "text-[#747888]"
-                }`}
-              >
+              <p className="mt-0.5 text-xs text-[#787269]">
                 Latest reservations &amp; invoices across partner hotels
               </p>
             </div>
             <Link
               href="/dashboard/bookings"
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                darkMode
-                  ? "bg-white/10 text-[#dcf763] hover:bg-white/15"
-                  : "bg-white text-[#181726] shadow-xs hover:bg-[#181726] hover:text-[#dcf763]"
-              }`}
+              className="rounded-full border border-[#dcd6cc] bg-[#faf9f6] px-3.5 py-1.5 text-xs font-semibold text-[#1b4332] shadow-xs transition-all hover:border-[#c8dbd0] hover:bg-[#edf3ef]"
             >
               View all
             </Link>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-sm">
-              <thead>
-                <tr
-                  className={`border-b text-[11px] font-semibold tracking-wider uppercase ${
-                    darkMode
-                      ? "border-white/8 text-zinc-400"
-                      : "border-[#e3e5ea] text-[#7c8090]"
-                  }`}
-                >
-                  <th className="pb-3 pr-4">Guest</th>
-                  <th className="pb-3 pr-4">Invoice</th>
-                  <th className="pb-3 pr-4">Property</th>
-                  <th className="pb-3 pr-4">Check-in</th>
-                  <th className="pb-3 pr-4">Amount</th>
-                  <th className="pb-3 text-right">Status</th>
+            <table className="w-full min-w-[600px] text-left text-sm">
+              <thead className="border-b border-[#e6e1d8] bg-[#f7f5f0]">
+                <tr className="text-[11px] font-semibold tracking-wider text-[#6e6961] uppercase">
+                  <th className="px-6 py-3">Guest</th>
+                  <th className="px-4 py-3">Invoice</th>
+                  <th className="px-4 py-3">Property</th>
+                  <th className="px-4 py-3">Check-in</th>
+                  <th className="px-4 py-3">Amount</th>
+                  <th className="px-6 py-3 text-right">Status</th>
                 </tr>
               </thead>
-              <tbody
-                className={`divide-y ${
-                  darkMode ? "divide-white/6" : "divide-[#e8eaef]"
-                }`}
-              >
+              <tbody className="divide-y divide-[#ebe6dd]">
                 {filteredBookings.slice(0, 5).map((booking) => (
                   <tr
                     key={booking.id}
-                    className={`transition-colors ${
-                      darkMode ? "hover:bg-white/4" : "hover:bg-white/75"
-                    }`}
+                    className="transition-colors hover:bg-[#f5f8f6]"
                   >
-                    <td className="py-3.5 pr-4 font-semibold">
+                    <td className="px-6 py-3.5 font-semibold text-[#171614]">
                       {booking.guestName}
                     </td>
-                    <td
-                      className={`py-3.5 pr-4 font-mono text-xs ${
-                        darkMode ? "text-zinc-400" : "text-[#636776]"
-                      }`}
-                    >
+                    <td className="px-4 py-3.5 font-mono text-xs text-[#6e6961]">
                       {booking.invoice}
                     </td>
-                    <td
-                      className={`py-3.5 pr-4 text-xs ${
-                        darkMode ? "text-zinc-300" : "text-[#4a4d59]"
-                      }`}
-                    >
+                    <td className="px-4 py-3.5 text-xs text-[#4a4640]">
                       {booking.hotelName}
                     </td>
-                    <td
-                      className={`py-3.5 pr-4 text-xs ${
-                        darkMode ? "text-zinc-400" : "text-[#636776]"
-                      }`}
-                    >
+                    <td className="px-4 py-3.5 text-xs text-[#6e6961]">
                       {booking.checkIn}
                     </td>
-                    <td className="py-3.5 pr-4 font-semibold tabular-nums">
+                    <td className="px-4 py-3.5 font-semibold text-[#171614] tabular-nums">
                       ${booking.amount.toLocaleString()}
                     </td>
-                    <td className="py-3.5 text-right">
-                      <StatusPill
-                        status={booking.status}
-                        darkMode={darkMode}
-                      />
+                    <td className="px-6 py-3.5 text-right">
+                      <StatusPill status={booking.status} />
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {filteredBookings.length === 0 && (
-              <p className="py-8 text-center text-sm opacity-60">
+              <p className="py-8 text-center text-sm text-[#787269]">
                 No bookings match &ldquo;{searchQuery}&rdquo;.
               </p>
             )}
@@ -361,81 +281,55 @@ export default function DashboardOverview() {
 
         {/* Upcoming Things */}
         <div
-          className={`animate-fade-up flex flex-col rounded-[26px] p-6 sm:p-7 xl:col-span-4 ${
-            darkMode ? "border border-white/8 bg-[#1b1b29]" : "bg-[#f4f5f7]"
-          }`}
+          className="animate-fade-up flex flex-col rounded-[20px] border border-[#dcd6cc] bg-white p-6 shadow-[0_6px_24px_-12px_rgba(23,22,20,0.12)] transition-shadow duration-300 hover:shadow-[0_12px_30px_-14px_rgba(23,22,20,0.16)] sm:p-7 xl:col-span-4"
           style={{ animationDelay: "400ms" }}
         >
-          <div className="mb-5 flex items-center justify-between gap-2">
+          <div className="mb-4 flex items-center justify-between gap-2 border-b border-[#ebe6dd] pb-4">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+              <h2 className="text-lg font-semibold tracking-tight text-[#171614] sm:text-xl">
                 Upcoming things
               </h2>
-              <p
-                className={`mt-0.5 text-xs ${
-                  darkMode ? "text-zinc-400" : "text-[#747888]"
-                }`}
-              >
+              <p className="mt-0.5 text-xs text-[#787269]">
                 Arrivals, events &amp; invoice reminders
               </p>
             </div>
             <Link
               href="/dashboard/calendar"
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                darkMode
-                  ? "bg-white/10 text-[#dcf763] hover:bg-white/15"
-                  : "bg-white text-[#181726] shadow-xs hover:bg-[#181726] hover:text-[#dcf763]"
-              }`}
+              className="rounded-full border border-[#dcd6cc] bg-[#faf9f6] px-3 py-1.5 text-xs font-semibold text-[#1b4332] shadow-xs transition-all hover:border-[#c8dbd0] hover:bg-[#edf3ef]"
             >
               Calendar
             </Link>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {upcomingEvents.slice(0, 5).map((ev) => (
               <div
                 key={ev.id}
-                className={`flex items-start gap-3 rounded-2xl p-3.5 transition-all ${
-                  darkMode
-                    ? "bg-white/5 hover:bg-white/8"
-                    : "bg-white hover:shadow-xs"
-                }`}
+                className="flex items-start gap-3 rounded-xl border border-[#e6e1d8] bg-[#faf9f6] p-3 shadow-xs transition-all hover:border-[#c8dbd0] hover:bg-white hover:shadow-sm"
               >
                 <div
-                  className={`flex min-w-[54px] flex-col items-center justify-center rounded-xl px-2 py-2 text-center ${
+                  className={`flex min-w-[58px] flex-col items-center justify-center rounded-lg border px-2 py-2 text-center ${
                     ev.type === "VIP Arrival"
-                      ? "bg-[#dcf763] text-[#181726]"
+                      ? "border-[#c8dbd0] bg-[#edf3ef] text-[#1b4332]"
                       : ev.type === "Invoice Due"
-                        ? darkMode
-                          ? "bg-amber-400/20 text-amber-300"
-                          : "bg-amber-100 text-amber-900"
-                        : darkMode
-                          ? "bg-white/10 text-white"
-                          : "bg-[#181726] text-white"
+                        ? "border-[#e6d1b3] bg-[#fbf3ea] text-[#9a5b25]"
+                        : "border-[#dcd6cc] bg-white text-[#3b3833]"
                   }`}
                 >
-                  <span className="text-[10px] font-bold uppercase leading-none">
+                  <span className="text-[10px] leading-none font-bold uppercase">
                     {ev.dayLabel}
                   </span>
                   <span className="mt-1 text-[9px] opacity-80">{ev.time}</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold">{ev.title}</p>
-                  <p
-                    className={`mt-0.5 truncate text-[11px] ${
-                      darkMode ? "text-zinc-400" : "text-[#747888]"
-                    }`}
-                  >
+                  <p className="truncate text-xs font-semibold text-[#171614]">
+                    {ev.title}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-[#787269]">
                     {ev.hotelName}
                   </p>
                   {ev.guests && (
-                    <span
-                      className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        darkMode
-                          ? "bg-white/8 text-zinc-300"
-                          : "bg-[#f0f1f4] text-[#555966]"
-                      }`}
-                    >
+                    <span className="mt-1.5 inline-block rounded-full border border-[#dcd6cc] bg-white px-2 py-0.5 text-[10px] font-medium text-[#5e5a54]">
                       {ev.guests}
                     </span>
                   )}

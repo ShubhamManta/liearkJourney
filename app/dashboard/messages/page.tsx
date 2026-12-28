@@ -12,7 +12,7 @@ import StatusPill from "@/components/dashboard/StatusPill";
 
 export default function MessagesPage() {
   const dispatch = useAppDispatch();
-  const { inquiries, darkMode, searchQuery } = useAppSelector(selectDashboard);
+  const { inquiries, searchQuery } = useAppSelector(selectDashboard);
 
   const [filter, setFilter] = useState<"All" | InquiryStatus>("All");
   const [selectedId, setSelectedId] = useState<string>(inquiries[0]?.id ?? "");
@@ -60,12 +60,10 @@ export default function MessagesPage() {
                 key={tab}
                 type="button"
                 onClick={() => setFilter(tab)}
-                className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+                className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold shadow-xs transition-all ${
                   active
-                    ? "bg-[#dcf763] text-[#181726]"
-                    : darkMode
-                      ? "bg-white/8 text-zinc-300 hover:bg-white/14"
-                      : "bg-[#f4f5f7] text-[#555966] hover:bg-[#e8eaef]"
+                    ? "border-[#1b4332] bg-[#1b4332] text-white"
+                    : "border-[#dcd6cc] bg-white text-[#5e5a54] hover:border-[#1b4332]/40 hover:text-[#171614]"
                 }`}
               >
                 {tab} ({count})
@@ -78,11 +76,7 @@ export default function MessagesPage() {
       {/* Inbox Split View */}
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Thread List */}
-        <div
-          className={`space-y-2.5 rounded-[26px] p-4 lg:col-span-5 ${
-            darkMode ? "border border-white/8 bg-[#1b1b29]" : "bg-[#f4f5f7]"
-          }`}
-        >
+        <div className="space-y-2.5 rounded-[20px] border border-[#dcd6cc] bg-white p-4 shadow-[0_6px_24px_-12px_rgba(23,22,20,0.12)] lg:col-span-5">
           {filtered.map((inq) => {
             const selected = activeInquiry?.id === inq.id;
             return (
@@ -90,16 +84,14 @@ export default function MessagesPage() {
                 key={inq.id}
                 type="button"
                 onClick={() => handleSelect(inq.id)}
-                className={`flex w-full cursor-pointer items-start gap-3 rounded-2xl p-4 text-left transition-all ${
+                className={`flex w-full cursor-pointer items-start gap-3 rounded-xl border p-4 text-left transition-all ${
                   selected
-                    ? "bg-[#181726] text-white shadow-md"
-                    : darkMode
-                      ? "bg-white/5 hover:bg-white/10"
-                      : "bg-white hover:shadow-xs"
+                    ? "border-[#c8dbd0] bg-[#edf3ef] text-[#171614] shadow-xs"
+                    : "border-[#e6e1d8] bg-[#faf9f6] text-[#171614] hover:border-[#c8dbd0] hover:bg-white hover:shadow-xs"
                 }`}
               >
                 <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${inq.avatarColor}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/5 text-xs font-bold ${inq.avatarColor}`}
                 >
                   {inq.initials}
                 </span>
@@ -110,28 +102,18 @@ export default function MessagesPage() {
                     </p>
                     <span
                       className={`shrink-0 text-[10px] ${
-                        selected ? "text-[#dcf763]" : "opacity-60"
+                        selected
+                          ? "font-semibold text-[#1b4332]"
+                          : "text-[#8a847b]"
                       }`}
                     >
                       {inq.time}
                     </span>
                   </div>
-                  <p
-                    className={`mt-0.5 truncate text-[11px] font-medium ${
-                      selected
-                        ? "text-zinc-300"
-                        : darkMode
-                          ? "text-zinc-400"
-                          : "text-[#6c7080]"
-                    }`}
-                  >
+                  <p className="mt-0.5 truncate text-[11px] font-medium text-[#5e5a54]">
                     {inq.hotelName} · {inq.subject}
                   </p>
-                  <p
-                    className={`mt-1 truncate text-xs ${
-                      selected ? "text-zinc-400" : "opacity-70"
-                    }`}
-                  >
+                  <p className="mt-1 truncate text-xs text-[#787269]">
                     {inq.preview}
                   </p>
                 </div>
@@ -139,50 +121,31 @@ export default function MessagesPage() {
             );
           })}
           {filtered.length === 0 && (
-            <p className="py-10 text-center text-sm opacity-60">
+            <p className="py-10 text-center text-sm text-[#787269]">
               No inquiries match this filter.
             </p>
           )}
         </div>
 
         {/* Active Conversation */}
-        <div
-          className={`flex min-h-[480px] flex-col justify-between rounded-[26px] p-6 lg:col-span-7 ${
-            darkMode ? "border border-white/8 bg-[#1b1b29]" : "bg-[#f4f5f7]"
-          }`}
-        >
+        <div className="flex min-h-[480px] flex-col justify-between rounded-[20px] border border-[#dcd6cc] bg-white p-6 shadow-[0_6px_24px_-12px_rgba(23,22,20,0.12)] lg:col-span-7">
           {activeInquiry ? (
             <>
               <div>
-                <div
-                  className={`flex flex-wrap items-start justify-between gap-3 border-b pb-4 ${
-                    darkMode ? "border-white/10" : "border-[#e3e5ea]"
-                  }`}
-                >
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e6e1d8] pb-4">
                   <div>
                     <div className="flex items-center gap-2.5">
-                      <h2 className="text-lg font-bold">
+                      <h2 className="text-lg font-bold text-[#171614]">
                         {activeInquiry.guestName}
                       </h2>
-                      <StatusPill
-                        status={activeInquiry.status}
-                        darkMode={darkMode}
-                      />
+                      <StatusPill status={activeInquiry.status} />
                     </div>
-                    <p
-                      className={`mt-1 text-xs ${
-                        darkMode ? "text-zinc-400" : "text-[#6c7080]"
-                      }`}
-                    >
+                    <p className="mt-1 text-xs text-[#6e6961]">
                       {activeInquiry.hotelName} · {activeInquiry.checkInWindow}{" "}
                       · {activeInquiry.partySize}
                     </p>
                   </div>
-                  <span
-                    className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
-                      darkMode ? "bg-white/10" : "bg-white"
-                    }`}
-                  >
+                  <span className="rounded-full border border-[#dcd6cc] bg-[#faf9f6] px-3 py-1 text-[11px] font-semibold text-[#4a4640] shadow-xs">
                     {activeInquiry.email}
                   </span>
                 </div>
@@ -199,18 +162,16 @@ export default function MessagesPage() {
                         }`}
                       >
                         <div
-                          className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                          className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-relaxed shadow-xs ${
                             isHotel
-                              ? "bg-[#181726] text-white"
-                              : darkMode
-                                ? "bg-white/10 text-zinc-100"
-                                : "bg-white text-[#181726] shadow-xs"
+                              ? "border border-[#143326] bg-[#1b4332] text-white"
+                              : "border border-[#e6e1d8] bg-[#faf9f6] text-[#171614]"
                           }`}
                         >
                           <p>{msg.text}</p>
                           <p
                             className={`mt-1 text-[10px] ${
-                              isHotel ? "text-[#dcf763]" : "opacity-55"
+                              isHotel ? "text-[#cfe0d5]" : "text-[#8a847b]"
                             }`}
                           >
                             {isHotel ? "You" : activeInquiry.guestName} ·{" "}
@@ -226,29 +187,25 @@ export default function MessagesPage() {
               {/* Reply Box */}
               <form
                 onSubmit={handleSendReply}
-                className="mt-6 flex items-center gap-2.5"
+                className="mt-6 flex items-center gap-2.5 border-t border-[#ebe6dd] pt-4"
               >
                 <input
                   type="text"
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Write a reply to resolve this inquiry…"
-                  className={`h-11 flex-1 rounded-full px-5 text-sm focus:outline-none ${
-                    darkMode
-                      ? "border border-white/10 bg-[#14141f] text-white placeholder:text-zinc-500 focus:border-[#dcf763]"
-                      : "bg-white text-[#181726] placeholder:text-[#888c9c] shadow-xs focus:ring-2 focus:ring-[#181726]/15"
-                  }`}
+                  className="h-11 flex-1 rounded-full border border-[#dcd6cc] bg-[#faf9f6] px-5 text-sm text-[#171614] shadow-xs placeholder:text-[#9c958a] focus:border-[#1b4332] focus:bg-white focus:ring-2 focus:ring-[#1b4332]/12 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="h-11 shrink-0 cursor-pointer rounded-full bg-[#dcf763] px-6 text-xs font-bold text-[#181726] transition-transform hover:brightness-95 active:scale-[0.98]"
+                  className="h-11 shrink-0 cursor-pointer rounded-full bg-[#1b4332] px-6 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#143326] active:scale-[0.98]"
                 >
                   Send Reply
                 </button>
               </form>
             </>
           ) : (
-            <div className="flex flex-1 items-center justify-center text-sm opacity-60">
+            <div className="flex flex-1 items-center justify-center text-sm text-[#787269]">
               Select an inquiry to view the conversation.
             </div>
           )}

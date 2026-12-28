@@ -82,35 +82,35 @@ export default function BlogCard({ place, onReadStory }: BlogCardProps) {
         {/* Footer Row */}
         <div className="mt-auto pt-5">
           <div className="flex items-center justify-between gap-3 border-t border-[#efeae2] pt-4">
-          <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-[#171614]">
-              {place.name}
-            </p>
-            <p className="truncate text-[11px] text-[#787269]">
-              {place.amenities.slice(0, 3).join(" · ")}
-            </p>
-          </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-[#171614]">
+                {place.name}
+              </p>
+              <p className="truncate text-[11px] text-[#787269]">
+                {place.amenities.slice(0, 3).join(" · ")}
+              </p>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => onReadStory(place)}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#1b4332]/8 px-3.5 py-1.5 text-xs font-semibold text-[#1b4332] transition-colors hover:bg-[#1b4332] hover:text-[#faf9f6]"
-          >
-            Read
-            <svg
-              className="h-3.5 w-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+            <button
+              type="button"
+              onClick={() => onReadStory(place)}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[#1b4332]/8 px-3.5 py-1.5 text-xs font-semibold text-[#1b4332] transition-colors hover:bg-[#1b4332] hover:text-[#faf9f6]"
             >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </button>
+              Read
+              <svg
+                className="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
           </div>
         </div>
       </div>

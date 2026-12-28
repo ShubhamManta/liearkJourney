@@ -5,13 +5,10 @@ import { RevenuePoint } from "@/redux/features/dashboardSlice";
 
 interface InquiryTrendChartProps {
   data: RevenuePoint[];
-  darkMode: boolean;
+  darkMode?: boolean;
 }
 
-export default function InquiryTrendChart({
-  data,
-  darkMode,
-}: InquiryTrendChartProps) {
+export default function InquiryTrendChart({ data }: InquiryTrendChartProps) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const width = 560;
@@ -52,40 +49,32 @@ export default function InquiryTrendChart({
 
   const totalInquiries = data.reduce((sum, d) => sum + d.inquiries, 0);
   const totalBookings = data.reduce((sum, d) => sum + d.bookings, 0);
-  const conversionRate = Math.round((totalBookings / (totalInquiries || 1)) * 100);
+  const conversionRate = Math.round(
+    (totalBookings / (totalInquiries || 1)) * 100
+  );
 
   return (
     <div
-      className={`animate-fade-up flex h-full flex-col justify-between rounded-[26px] p-6 sm:p-7 ${
-        darkMode ? "border border-white/8 bg-[#1b1b29]" : "bg-[#f4f5f7]"
-      }`}
+      className="animate-fade-up flex h-full flex-col justify-between rounded-[20px] border border-[#dcd6cc] bg-white p-6 shadow-[0_6px_24px_-12px_rgba(23,22,20,0.12)] transition-shadow duration-300 hover:shadow-[0_12px_30px_-14px_rgba(23,22,20,0.16)] sm:p-7"
       style={{ animationDelay: "320ms" }}
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#ebe6dd] pb-4">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+          <h2 className="text-lg font-semibold tracking-tight text-[#171614] sm:text-xl">
             Inquiries vs bookings
           </h2>
-          <p
-            className={`mt-0.5 text-xs ${
-              darkMode ? "text-zinc-400" : "text-[#747888]"
-            }`}
-          >
+          <p className="mt-0.5 text-xs text-[#787269]">
             {conversionRate}% lead-to-booking conversion rate
           </p>
         </div>
 
-        <div className="flex items-center gap-4 text-xs font-medium">
-          <span className="flex items-center gap-1.5">
-            <span
-              className={`h-2.5 w-2.5 rounded-full ${
-                darkMode ? "bg-white" : "bg-[#181726]"
-              }`}
-            />
+        <div className="flex items-center gap-4 text-xs font-medium text-[#4a4640]">
+          <span className="flex items-center gap-1.5 rounded-full border border-[#e6e1d8] bg-[#faf9f6] px-2.5 py-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#1b4332]" />
             Inquiries ({totalInquiries})
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#b8db2f]" />
+          <span className="flex items-center gap-1.5 rounded-full border border-[#e6e1d8] bg-[#faf9f6] px-2.5 py-1">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#c2864b]" />
             Bookings ({totalBookings})
           </span>
         </div>
@@ -99,20 +88,11 @@ export default function InquiryTrendChart({
         >
           <defs>
             <linearGradient id="inquiryFill" x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="0%"
-                stopColor={darkMode ? "#dcf763" : "#181726"}
-                stopOpacity={darkMode ? "0.22" : "0.14"}
-              />
-              <stop
-                offset="100%"
-                stopColor={darkMode ? "#dcf763" : "#181726"}
-                stopOpacity="0"
-              />
+              <stop offset="0%" stopColor="#1b4332" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#1b4332" stopOpacity="0" />
             </linearGradient>
           </defs>
 
-          {/* Subtle Horizontal Grid Lines */}
           {[0.25, 0.5, 0.75, 1].map((t) => {
             const y = padY + t * (height - padY * 2);
             return (
@@ -122,7 +102,7 @@ export default function InquiryTrendChart({
                 y1={y}
                 x2={width - padX}
                 y2={y}
-                stroke={darkMode ? "rgba(255,255,255,0.06)" : "#e3e5ea"}
+                stroke="#e6e1d8"
                 strokeDasharray="4 4"
               />
             );
@@ -133,8 +113,8 @@ export default function InquiryTrendChart({
           <path
             d={inquiryPath}
             fill="none"
-            stroke={darkMode ? "#ffffff" : "#181726"}
-            strokeWidth="2.8"
+            stroke="#1b4332"
+            strokeWidth="2.6"
             strokeLinecap="round"
             className="animate-draw-path"
           />
@@ -142,14 +122,13 @@ export default function InquiryTrendChart({
           <path
             d={bookingPath}
             fill="none"
-            stroke="#c1e63b"
-            strokeWidth="3"
+            stroke="#c2864b"
+            strokeWidth="2.6"
             strokeLinecap="round"
             className="animate-draw-path"
             style={{ animationDelay: "120ms" }}
           />
 
-          {/* Interactive Hover Points */}
           {data.map((d, idx) => {
             const cx = xAt(idx);
             const active = hoverIdx === idx;
@@ -166,8 +145,8 @@ export default function InquiryTrendChart({
                     y1={padY}
                     x2={cx}
                     y2={height - padY}
-                    stroke={darkMode ? "rgba(220,247,99,0.4)" : "#181726"}
-                    strokeOpacity="0.25"
+                    stroke="#1b4332"
+                    strokeOpacity="0.2"
                     strokeWidth="1.5"
                   />
                 )}
@@ -175,19 +154,18 @@ export default function InquiryTrendChart({
                   cx={cx}
                   cy={yAt(d.inquiries)}
                   r={active ? 5.5 : 3.5}
-                  fill={darkMode ? "#ffffff" : "#181726"}
+                  fill="#1b4332"
                   className="transition-all"
                 />
                 <circle
                   cx={cx}
                   cy={yAt(d.bookings)}
                   r={active ? 5.5 : 3.5}
-                  fill="#dcf763"
-                  stroke="#181726"
-                  strokeWidth="1.5"
+                  fill="#ffffff"
+                  stroke="#c2864b"
+                  strokeWidth="2"
                   className="transition-all"
                 />
-                {/* Invisible wider hit zone */}
                 <rect
                   x={cx - 24}
                   y={0}
@@ -199,9 +177,7 @@ export default function InquiryTrendChart({
                   x={cx}
                   y={height - 2}
                   textAnchor="middle"
-                  className={`text-[11px] font-medium ${
-                    darkMode ? "fill-zinc-400" : "fill-[#747888]"
-                  }`}
+                  className="fill-[#787269] text-[11px] font-medium"
                 >
                   {d.label}
                 </text>
@@ -211,11 +187,11 @@ export default function InquiryTrendChart({
         </svg>
 
         {hoverIdx !== null && data[hoverIdx] && (
-          <div className="animate-modal-in absolute top-0 right-2 rounded-xl bg-[#181726] px-3 py-2 text-[11px] text-white shadow-lg">
-            <p className="font-semibold text-[#dcf763]">
+          <div className="animate-modal-in absolute top-0 right-2 rounded-xl border border-[#dcd6cc] bg-white px-3 py-2 text-[11px] shadow-lg">
+            <p className="font-semibold text-[#1b4332]">
               {data[hoverIdx].label}
             </p>
-            <p className="mt-0.5 text-zinc-200">
+            <p className="mt-0.5 text-[#5e5a54]">
               {data[hoverIdx].inquiries} inquiries · {data[hoverIdx].bookings}{" "}
               bookings
             </p>

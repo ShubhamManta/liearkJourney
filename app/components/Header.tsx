@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useCookies } from "react-cookie";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { logoutUser, selectAuth } from "@/redux/features/myFunction";
+import { AUTH_COOKIE_LIST } from "../../utils/authCookies";
 
 interface HeaderProps {
   onRefresh?: () => void;
@@ -12,6 +14,14 @@ interface HeaderProps {
 export default function Header({ onRefresh, isRefreshing }: HeaderProps) {
   const auth = useAppSelector(selectAuth);
   const dispatch = useAppDispatch();
+  const [, , removeCookie] = useCookies([...AUTH_COOKIE_LIST]);
+
+  const handleLogout = () => {
+    for (const cookieName of AUTH_COOKIE_LIST) {
+      removeCookie(cookieName, { path: "/" });
+    }
+    dispatch(logoutUser());
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#e7e2d9] bg-[#faf9f6]/92 backdrop-blur-md">
@@ -70,6 +80,7 @@ export default function Header({ onRefresh, isRefreshing }: HeaderProps) {
           </a>
           <Link
             href="/dashboard"
+            prefetch={false}
             className="text-sm font-medium text-[#4a4640] transition-colors hover:text-[#1b4332]"
           >
             Dashboard
@@ -113,7 +124,7 @@ export default function Header({ onRefresh, isRefreshing }: HeaderProps) {
               </Link>
               <button
                 type="button"
-                onClick={() => dispatch(logoutUser())}
+                onClick={handleLogout}
                 className="inline-flex h-9 items-center justify-center rounded-full border border-[#d6d0c4] bg-white px-4 text-xs font-semibold text-[#171614] transition-colors hover:bg-[#f3f0ea]"
               >
                 Logout

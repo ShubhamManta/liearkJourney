@@ -13,7 +13,7 @@ interface InquiriesBreakdownChartProps {
   inquiriesCount: number;
   upcomingCount: number;
   checkedInCount: number;
-  darkMode: boolean;
+  darkMode?: boolean;
 }
 
 export default function InquiriesBreakdownChart({
@@ -21,26 +21,20 @@ export default function InquiriesBreakdownChart({
   inquiriesCount,
   upcomingCount,
   checkedInCount,
-  darkMode,
 }: InquiriesBreakdownChartProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const segments: Segment[] = [
-    { label: "Confirmed / Paid", count: confirmedCount, color: "#dcf763" },
-    {
-      label: "Open Inquiries",
-      count: inquiriesCount,
-      color: darkMode ? "#ffffff" : "#181726",
-    },
-    { label: "Upcoming Items", count: upcomingCount, color: "#9aa3b2" },
-    { label: "Checked In", count: checkedInCount, color: "#64748b" },
+    { label: "Confirmed / Paid", count: confirmedCount, color: "#1b4332" },
+    { label: "Open Inquiries", count: inquiriesCount, color: "#c2864b" },
+    { label: "Upcoming Items", count: upcomingCount, color: "#7fa891" },
+    { label: "Checked In", count: checkedInCount, color: "#c9c1b4" },
   ];
 
   const total = segments.reduce((sum, s) => sum + s.count, 0) || 1;
   const radius = 50;
   const circumference = 2 * Math.PI * radius;
 
-  // Precompute cumulative offsets cleanly outside render side effects
   const slices = segments.reduce<
     Array<Segment & { dash: number; offset: number; pct: number }>
   >((acc, seg) => {
@@ -59,20 +53,14 @@ export default function InquiriesBreakdownChart({
 
   return (
     <div
-      className={`animate-fade-up flex h-full flex-col justify-between rounded-[26px] p-6 sm:p-7 ${
-        darkMode ? "border border-white/8 bg-[#1b1b29]" : "bg-[#f4f5f7]"
-      }`}
+      className="animate-fade-up flex h-full flex-col justify-between rounded-[20px] border border-[#dcd6cc] bg-white p-6 shadow-[0_6px_24px_-12px_rgba(23,22,20,0.12)] transition-shadow duration-300 hover:shadow-[0_12px_30px_-14px_rgba(23,22,20,0.16)] sm:p-7"
       style={{ animationDelay: "280ms" }}
     >
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight sm:text-xl">
+      <div className="border-b border-[#ebe6dd] pb-4">
+        <h2 className="text-lg font-semibold tracking-tight text-[#171614] sm:text-xl">
           Pipeline breakdown
         </h2>
-        <p
-          className={`mt-0.5 text-xs ${
-            darkMode ? "text-zinc-400" : "text-[#747888]"
-          }`}
-        >
+        <p className="mt-0.5 text-xs text-[#787269]">
           Bookings, inquiries &amp; upcoming actions
         </p>
       </div>
@@ -90,7 +78,7 @@ export default function InquiriesBreakdownChart({
               cy="65"
               r={radius}
               fill="none"
-              stroke={darkMode ? "rgba(255,255,255,0.08)" : "#e3e5ea"}
+              stroke="#ede9e0"
               strokeWidth="18"
             />
             {slices.map((slice, idx) => (
@@ -112,21 +100,17 @@ export default function InquiriesBreakdownChart({
             ))}
           </svg>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-            <span className="text-2xl font-bold tabular-nums">
+            <span className="text-2xl font-bold text-[#171614] tabular-nums">
               {activeSegment ? activeSegment.count : total}
             </span>
-            <span
-              className={`max-w-[82px] text-[10px] font-medium leading-tight ${
-                darkMode ? "text-zinc-400" : "text-[#747888]"
-              }`}
-            >
+            <span className="max-w-[82px] text-[10px] leading-tight font-medium text-[#787269]">
               {activeSegment ? `${activeSegment.pct}% share` : "Total active"}
             </span>
           </div>
         </div>
 
         {/* Interactive Legend */}
-        <div className="w-full space-y-2.5">
+        <div className="w-full space-y-2">
           {slices.map((slice, idx) => (
             <button
               key={slice.label}
@@ -136,30 +120,22 @@ export default function InquiriesBreakdownChart({
               onClick={() =>
                 setActiveIndex((prev) => (prev === idx ? null : idx))
               }
-              className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition-all ${
+              className={`flex w-full cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition-all ${
                 activeIndex === idx
-                  ? darkMode
-                    ? "bg-white/10"
-                    : "bg-white shadow-xs"
-                  : darkMode
-                    ? "hover:bg-white/5"
-                    : "hover:bg-white/70"
+                  ? "border-[#dcd6cc] bg-[#faf9f6] shadow-xs"
+                  : "border-transparent hover:border-[#e6e1d8] hover:bg-[#faf9f6]"
               }`}
             >
               <span className="flex items-center gap-2.5">
                 <span
-                  className="h-3 w-3 shrink-0 rounded-full"
+                  className="h-3 w-3 shrink-0 rounded-full ring-2 ring-black/5"
                   style={{ backgroundColor: slice.color }}
                 />
-                <span className="font-medium">{slice.label}</span>
+                <span className="font-medium text-[#3b3833]">{slice.label}</span>
               </span>
-              <span className="font-bold tabular-nums">
+              <span className="font-bold text-[#171614] tabular-nums">
                 {slice.count}{" "}
-                <span
-                  className={`font-normal ${
-                    darkMode ? "text-zinc-400" : "text-[#808496]"
-                  }`}
-                >
+                <span className="font-normal text-[#787269]">
                   ({slice.pct}%)
                 </span>
               </span>

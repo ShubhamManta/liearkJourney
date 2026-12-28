@@ -6,7 +6,7 @@ import { GuestUser, selectDashboard } from "@/redux/features/dashboardSlice";
 import StatusPill from "@/components/dashboard/StatusPill";
 
 export default function UsersPage() {
-  const { users, darkMode, searchQuery } = useAppSelector(selectDashboard);
+  const { users, searchQuery } = useAppSelector(selectDashboard);
   const [roleFilter, setRoleFilter] = useState<"All" | GuestUser["role"]>(
     "All"
   );
@@ -31,12 +31,10 @@ export default function UsersPage() {
             key={role}
             type="button"
             onClick={() => setRoleFilter(role)}
-            className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
+            className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold shadow-xs transition-all ${
               roleFilter === role
-                ? "bg-[#dcf763] text-[#181726]"
-                : darkMode
-                  ? "bg-white/8 text-zinc-300 hover:bg-white/14"
-                  : "bg-[#f4f5f7] text-[#555966] hover:bg-[#e8eaef]"
+                ? "border-[#1b4332] bg-[#1b4332] text-white"
+                : "border-[#dcd6cc] bg-white text-[#5e5a54] hover:border-[#1b4332]/40 hover:text-[#171614]"
             }`}
           >
             {role}
@@ -49,47 +47,44 @@ export default function UsersPage() {
         {filtered.map((user) => (
           <div
             key={user.id}
-            className={`flex flex-col justify-between rounded-[24px] p-5 transition-all hover:-translate-y-0.5 hover:shadow-md ${
-              darkMode ? "border border-white/8 bg-[#1b1b29]" : "bg-[#f4f5f7]"
-            }`}
+            className="flex flex-col justify-between rounded-[20px] border border-[#dcd6cc] bg-white p-5 shadow-[0_6px_24px_-12px_rgba(23,22,20,0.12)] transition-all hover:-translate-y-0.5 hover:border-[#c8dbd0] hover:shadow-[0_14px_30px_-14px_rgba(23,22,20,0.18)]"
           >
             <div>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-bold ${user.avatarColor}`}
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-black/5 text-sm font-bold shadow-xs ${user.avatarColor}`}
                   >
                     {user.initials}
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold">{user.name}</h3>
-                    <p className="text-xs opacity-65">{user.city}</p>
+                    <h3 className="text-sm font-bold text-[#171614]">
+                      {user.name}
+                    </h3>
+                    <p className="text-xs text-[#787269]">{user.city}</p>
                   </div>
                 </div>
-                <StatusPill status={user.role} darkMode={darkMode} />
+                <StatusPill status={user.role} />
               </div>
 
-              <div
-                className={`mt-4 space-y-1.5 border-t pt-4 text-xs ${
-                  darkMode ? "border-white/8" : "border-[#e3e5ea]"
-                }`}
-              >
-                <p className="truncate opacity-80">{user.email}</p>
-                <p className="opacity-70">{user.phone}</p>
-                <p className="opacity-70">Property: {user.lastStay}</p>
+              <div className="mt-4 space-y-1.5 border-t border-[#ebe6dd] pt-4 text-xs text-[#5e5a54]">
+                <p className="truncate font-medium text-[#3b3833]">
+                  {user.email}
+                </p>
+                <p>{user.phone}</p>
+                <p>Property: {user.lastStay}</p>
               </div>
             </div>
 
             {user.stays > 0 && (
-              <div
-                className={`mt-4 flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs ${
-                  darkMode ? "bg-white/6" : "bg-white"
-                }`}
-              >
+              <div className="mt-4 flex items-center justify-between rounded-xl border border-[#e6e1d8] bg-[#faf9f6] px-3.5 py-2.5 text-xs text-[#3b3833] shadow-xs">
                 <span>
-                  <strong className="font-bold">{user.stays}</strong> stays
+                  <strong className="font-bold text-[#171614]">
+                    {user.stays}
+                  </strong>{" "}
+                  stays
                 </span>
-                <span className="font-bold tabular-nums">
+                <span className="font-bold text-[#1b4332] tabular-nums">
                   ${user.totalSpent.toLocaleString()}
                 </span>
               </div>

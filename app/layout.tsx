@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import ReduxProvider from "./redux/provider";
+import AppCookiesProvider from "./components/CookiesProvider";
+import { ToastProvider } from "./components/ToastProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,7 +34,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable} h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col bg-[#faf9f6] text-[#171614] selection:bg-[#1b4332]/15 selection:text-[#1b4332]">
-        <ReduxProvider>{children}</ReduxProvider>
+        <ReduxProvider>
+          <AppCookiesProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </AppCookiesProvider>
+        </ReduxProvider>
       </body>
     </html>
   );
