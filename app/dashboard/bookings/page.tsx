@@ -1,149 +1,268 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import {
-  BookingStatus,
-  selectDashboard,
-  updateBookingStatus,
-} from "@/redux/features/dashboardSlice";
-import StatusPill from "@/components/dashboard/StatusPill";
+  CrmBookingStatus,
+  deleteCrmBooking,
+  fetchCrmBookings,
+  formatInr,
+  selectCrmBookings,
+  updateCrmBookingStatus,
+} from "@/redux/features/myFunction";
+import { useToast } from "@/components/ToastProvider";
+import BookingModal from "@/components/dashboard/crm/BookingModal";
+
+const BOOKING_TABS: CrmBookingStatus[] = [
+  "Upcoming",
+  "On tour now",
+  "Completed",
+  "Cancelled",
+];
 
 export default function BookingsPage() {
   const dispatch = useAppDispatch();
-  const { bookings, searchQuery } = useAppSelector(selectDashboard);
-  const [statusFilter, setStatusFilter] = useState<"All" | BookingStatus>("All");
+  const { showToast } = useToast();
+  const bookings = useAppSelector(selectCrmBookings);
 
-  const q = searchQuery.trim().toLowerCase();
-  const filtered = bookings.filter((b) => {
-    const matchesStatus = statusFilter === "All" || b.status === statusFilter;
-    const matchesQuery =
-      !q ||
-      `${b.guestName} ${b.invoice} ${b.hotelName} ${b.roomType} ${b.city}`
-        .toLowerCase()
-        .includes(q);
-    return matchesStatus && matchesQuery;
-  });
+  const [activeTab, setActiveTab] = useState<CrmBookingStatus>("Upcoming");
+  const [search, setSearch] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const paidRevenue = bookings
-    .filter((b) => b.status === "Paid" || b.status === "Checked In")
-    .reduce((sum, b) => sum + b.amount, 0);
+  useEffect(() => {
+    dispatch(fetchCrmBookings());
+  }, [dispatch]);
+
+  const confirmedBookings = useMemo(
+    () => bookings.filter((b) => b.status !== "Cancelled"),
+    [bookings]
+  );
+
+  const bookedValue = confirmedBookings.reduce((s, b) => s + b.total, 0);
+  const receivedValue = confirmedBookings.reduce((s, b) => s + b.received, 0);
+  const pendingValue = Math.max(0, bookedValue - receivedValue);
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return bookings.filter((b) => {
+      if (b.status !== activeTab) return false;
+      if (
+        q &&
+        !`${b.reference} ${b.guestName} ${b.packageName}`
+          .toLowerCase()
+          .includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [bookings, activeTab, search]);
 
   return (
-    <div className="animate-fade-up space-y-5">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#c8dbd0] bg-[#edf3ef] p-5 text-[#171614] shadow-[0_6px_20px_-10px_rgba(27,67,50,0.2)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-12px_rgba(27,67,50,0.28)]">
-          <p className="text-xs font-semibold tracking-wide text-[#1b4332] uppercase">
-            Total Bookings
-          </p>
-          <p className="mt-1.5 text-3xl font-bold">{bookings.length}</p>
-        </div>
-        <div className="rounded-2xl border border-[#dcd6cc] bg-white p-5 text-[#171614] shadow-[0_6px_20px_-10px_rgba(23,22,20,0.1)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-12px_rgba(23,22,20,0.16)]">
-          <p className="text-xs font-semibold tracking-wide text-[#6e6961] uppercase">
-            Confirmed Revenue
-          </p>
-          <p className="mt-1.5 text-3xl font-bold">
-            ${paidRevenue.toLocaleString()}
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#0f172a]">
+            Bookings
+          </h1>
+          <p className="text-xs font-medium text-[#64748b]">
+            {confirmedBookings.length} confirmed trips
           </p>
         </div>
-        <div className="rounded-2xl border border-[#e6d1b3] bg-[#fbf3ea] p-5 text-[#171614] shadow-[0_6px_20px_-10px_rgba(154,91,37,0.2)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_26px_-12px_rgba(154,91,37,0.28)]">
-          <p className="text-xs font-semibold tracking-wide text-[#9a5b25] uppercase">
-            Awaiting Settlement
+
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(true)}
+          className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#2563eb] via-[#3b82f6] to-[#4f46e5] px-5 text-xs font-bold text-white shadow-[0_8px_18px_-8px_rgba(37,99,235,0.65)] transition-all hover:brightness-105"
+        >
+          + New booking
+        </button>
+      </div>
+
+      {/* 3 Revenue Summary Cards */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="rounded-2xl border border-[#bfdbfe] bg-gradient-to-br from-white via-[#f8fbff] to-[#eff6ff] p-5 shadow-xs">
+          <p className="text-xs font-bold text-[#2563eb]">Booked value</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#0f172a]">
+            {formatInr(bookedValue)}
           </p>
-          <p className="mt-1.5 text-3xl font-bold text-[#7a4b21]">
-            {bookings.filter((b) => b.status === "Pending").length} invoices
+          <p className="mt-0.5 text-[11px] text-[#64748b]">
+            Confirmed bookings
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[#a7f3d0] bg-gradient-to-br from-white via-[#f3fdf8] to-[#ecfdf5] p-5 shadow-xs">
+          <p className="text-xs font-bold text-[#059669]">Received</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#0f172a]">
+            {formatInr(receivedValue)}
+          </p>
+          <p className="mt-0.5 text-[11px] text-[#64748b]">
+            Payments collected
+          </p>
+        </div>
+        <div className="rounded-2xl border border-[#fed7aa] bg-gradient-to-br from-white via-[#fffaf5] to-[#fff7ed] p-5 shadow-xs">
+          <p className="text-xs font-bold text-[#ea580c]">Pending</p>
+          <p className="mt-2 text-2xl font-extrabold text-[#0f172a]">
+            {formatInr(pendingValue)}
+          </p>
+          <p className="mt-0.5 text-[11px] text-[#64748b]">
+            Balance receivable
           </p>
         </div>
       </div>
 
-      {/* Filter Pills */}
-      <div className="flex flex-wrap gap-2">
-        {(["All", "Paid", "Pending", "Checked In", "Cancelled"] as const).map(
-          (tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setStatusFilter(tab)}
-              className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold shadow-xs transition-all ${
-                statusFilter === tab
-                  ? "border-[#1b4332] bg-[#1b4332] text-white"
-                  : "border-[#dcd6cc] bg-white text-[#5e5a54] hover:border-[#1b4332]/40 hover:text-[#171614]"
-              }`}
-            >
-              {tab}
-            </button>
-          )
-        )}
+      {/* Status Filter Tabs + Search */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {BOOKING_TABS.map((tab) => {
+            const count = bookings.filter((b) => b.status === tab).length;
+            const active = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-bold shadow-xs transition-all ${
+                  active
+                    ? "border-transparent bg-gradient-to-r from-[#2563eb] to-[#4f46e5] text-white shadow-[0_6px_14px_-6px_rgba(37,99,235,0.65)]"
+                    : "border-[#cbd5e1] bg-white text-[#334155] hover:border-[#93c5fd]"
+                }`}
+              >
+                {tab} {count}
+              </button>
+            );
+          })}
+        </div>
+
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Booking no. or guest name"
+          className="h-10 w-full rounded-full border border-[#cbd5e1] bg-white px-4 text-xs text-[#0f172a] placeholder:text-[#94a3b8] shadow-xs focus:border-[#2563eb] focus:outline-none sm:w-64"
+        />
       </div>
 
-      {/* Structured Data Table */}
-      <div className="overflow-hidden rounded-[20px] border border-[#dcd6cc] bg-white shadow-[0_6px_24px_-12px_rgba(23,22,20,0.12)]">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] text-left text-sm">
-            <thead className="border-b border-[#e6e1d8] bg-[#f7f5f0]">
-              <tr className="text-[11px] font-semibold tracking-wider text-[#6e6961] uppercase">
-                <th className="px-6 py-3.5">Guest &amp; Source</th>
-                <th className="px-4 py-3.5">Invoice</th>
-                <th className="px-4 py-3.5">Property &amp; Room</th>
-                <th className="px-4 py-3.5">Stay Window</th>
-                <th className="px-4 py-3.5">Amount</th>
-                <th className="px-4 py-3.5">Status</th>
-                <th className="px-6 py-3.5 text-right">Update</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#ebe6dd]">
-              {filtered.map((b) => (
-                <tr key={b.id} className="transition-colors hover:bg-[#f5f8f6]">
-                  <td className="px-6 py-4">
-                    <p className="font-semibold text-[#171614]">
-                      {b.guestName}
+      {/* Booking Cards */}
+      {visible.length === 0 ? (
+        <div className="rounded-2xl border border-[#e2e8f0] bg-white p-12 text-center shadow-xs">
+          <p className="text-sm font-bold text-[#0f172a]">
+            No {activeTab.toLowerCase()} bookings
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {visible.map((booking) => {
+            const pending = Math.max(0, booking.total - booking.received);
+            const paidPct = booking.total
+              ? Math.round((booking.received / booking.total) * 100)
+              : 0;
+            return (
+              <article
+                key={booking.id}
+                className="rounded-2xl border border-[#bfdbfe] bg-white p-5 shadow-[0_6px_20px_-14px_rgba(15,23,42,0.16)]"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold text-[#2563eb]">
+                      {booking.reference}
                     </p>
-                    <p className="text-[11px] text-[#787269]">{b.source}</p>
-                  </td>
-                  <td className="px-4 py-4 font-mono text-xs text-[#5e5a54]">
-                    {b.invoice}
-                  </td>
-                  <td className="px-4 py-4">
-                    <p className="text-xs font-semibold text-[#171614]">
-                      {b.hotelName}
+                    <p className="truncate text-sm font-extrabold text-[#0f172a]">
+                      {booking.guestName}
                     </p>
-                    <p className="text-[11px] text-[#787269]">{b.roomType}</p>
-                  </td>
-                  <td className="px-4 py-4 text-xs text-[#5e5a54]">
-                    {b.checkIn} ({b.nights}n · {b.guestsCount}g)
-                  </td>
-                  <td className="px-4 py-4 font-bold text-[#171614] tabular-nums">
-                    ${b.amount.toLocaleString()}
-                  </td>
-                  <td className="px-4 py-4">
-                    <StatusPill status={b.status} />
-                  </td>
-                  <td className="px-6 py-4 text-right">
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <select
-                      aria-label={`Update status for ${b.invoice}`}
-                      value={b.status}
-                      onChange={(e) =>
+                      aria-label={`Status for ${booking.reference}`}
+                      value={booking.status}
+                      onChange={(e) => {
+                        const next = e.target.value as CrmBookingStatus;
                         dispatch(
-                          updateBookingStatus({
-                            id: b.id,
-                            status: e.target.value as BookingStatus,
+                          updateCrmBookingStatus({
+                            id: booking.id,
+                            status: next,
                           })
-                        )
-                      }
-                      className="h-8 cursor-pointer rounded-full border border-[#dcd6cc] bg-[#faf9f6] px-3 text-[11px] font-semibold text-[#171614] shadow-xs focus:border-[#1b4332] focus:outline-none"
+                        );
+                        showToast(`${booking.reference} → ${next}`, "success");
+                      }}
+                      className="cursor-pointer rounded-full bg-[#dbeafe] px-2.5 py-1 text-[11px] font-bold text-[#1d4ed8] focus:outline-none"
                     >
-                      <option value="Paid">Paid</option>
-                      <option value="Pending">Pending</option>
-                      <option value="Checked In">Checked In</option>
-                      <option value="Cancelled">Cancelled</option>
+                      {BOOKING_TABS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
                     </select>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${booking.reference}`}
+                      onClick={() => {
+                        dispatch(deleteCrmBooking(booking.id));
+                        showToast(`Removed ${booking.reference}`, "info");
+                      }}
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#94a3b8] hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-3 rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-3">
+                  <p className="truncate text-xs font-bold text-[#0f172a]">
+                    {booking.packageName}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#64748b]">
+                    {booking.travelDates} · {booking.guests}
+                  </p>
+                </div>
+
+                <div className="mt-3 rounded-xl border border-[#e2e8f0] p-3">
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div>
+                      <p className="text-[10px] text-[#64748b]">Total</p>
+                      <p className="font-extrabold text-[#0f172a]">
+                        {formatInr(booking.total)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-[#64748b]">Received</p>
+                      <p className="font-extrabold text-[#059669]">
+                        {formatInr(booking.received)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-[#64748b]">Pending</p>
+                      <p className="font-extrabold text-[#ea580c]">
+                        {formatInr(pending)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#e2e8f0]">
+                    <div
+                      className="h-full rounded-full bg-[#10b981] transition-all"
+                      style={{ width: `${paidPct}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="rounded-full bg-[#eef2f7] px-2.5 py-1 font-semibold text-[#334155]">
+                    Handled by {booking.handledBy}
+                  </span>
+                  <span className="font-semibold text-[#64748b]">
+                    {booking.phone}
+                  </span>
+                </div>
+              </article>
+            );
+          })}
         </div>
-      </div>
+      )}
+
+      <BookingModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </div>
   );
 }

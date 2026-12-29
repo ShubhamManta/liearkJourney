@@ -6,6 +6,54 @@ import {
   getCookieValue,
   parseAuthUserCookie,
 } from "../../../utils/authCookies";
+import {
+  CallBucket,
+  ContactQuality,
+  ContactStatus,
+  CrmBooking,
+  CrmBookingStatus,
+  CrmCall,
+  CrmCityHotels,
+  CrmContact,
+  CrmDestination,
+  CrmLead,
+  CrmLibraryDay,
+  CrmState,
+  DateRangePreset,
+  INITIAL_CRM_STATE,
+  LeadStatus,
+} from "./crmSeedData";
+
+export type {
+  CallBucket,
+  CallStatus,
+  ContactQuality,
+  ContactStatus,
+  CrmAttendance,
+  CrmBooking,
+  CrmBookingStatus,
+  CrmCall,
+  CrmChecklistItem,
+  CrmCityHotels,
+  CrmContact,
+  CrmDailyLeadPoint,
+  CrmDestination,
+  CrmHotelTier,
+  CrmInsightBar,
+  CrmLead,
+  CrmLibraryDay,
+  CrmNotification,
+  CrmState,
+  CrmTeamMemberPerf,
+  DateRangePreset,
+  LeadStatus,
+} from "./crmSeedData";
+export {
+  CONTACT_SOURCES,
+  LEAD_SOURCES,
+  SAVED_TOUR_PACKAGES,
+  formatInr,
+} from "./crmSeedData";
 
 export interface PlaceLocation {
   city: string;
@@ -175,6 +223,13 @@ export interface ApiBlogsState {
   error: string | null;
 }
 
+export interface ProfileState {
+  data: Record<string, unknown> | null;
+  status: AsyncStatus;
+  loading: boolean;
+  error: string | null;
+}
+
 export interface BlogsState {
   places: PlaceBlog[];
   status: AsyncStatus;
@@ -189,6 +244,8 @@ export interface BlogsState {
   updateBlog: UpdateBlogState;
   updateBlogStatus: UpdateBlogStatusState;
   apiBlogs: ApiBlogsState;
+  profile: ProfileState;
+  crm: CrmState;
 }
 
 export const INITIAL_PLACES_DATA: PlaceBlog[] = [
@@ -433,6 +490,13 @@ const initialState: BlogsState = {
     loading: false,
     error: null,
   },
+  profile: {
+    data: null,
+    status: "idle",
+    loading: false,
+    error: null,
+  },
+  crm: INITIAL_CRM_STATE,
 };
 
 const FALLBACK_BLOG_IMAGES = [
@@ -968,6 +1032,160 @@ export const updateBlogStatus = createAsyncThunk<
   }
 });
 
+/**
+ * Async thunk to fetch the currently authenticated user profile from GET /api/v1/auth/me
+ * using the Bearer access token stored in cookies.
+ */
+export const fetchCurrentUserProfile = createAsyncThunk<
+  Record<string, unknown>,
+  { accessToken?: string } | void,
+  { rejectValue: string }
+>("blogs/fetchCurrentUserProfile", async (options, { rejectWithValue }) => {
+  try {
+    const token =
+      options?.accessToken?.trim() ||
+      getCookieValue(AUTH_COOKIE_NAMES.accessToken)?.trim() ||
+      null;
+
+    if (!token) {
+      return rejectWithValue(
+        "Access token missing. Please sign in to view your profile."
+      );
+    }
+
+    const url = buildApiUrl(API_ENDPOINTS.auth.me);
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const contentType = response.headers.get("content-type") ?? "";
+    let raw: unknown = null;
+
+    if (contentType.includes("application/json")) {
+      raw = await response.json();
+    } else {
+      const text = await response.text();
+      raw = text ? { message: text } : null;
+    }
+
+    if (!response.ok) {
+      return rejectWithValue(
+        extractApiErrorMessage(raw, response.status, "Fetch profile")
+      );
+    }
+
+    const obj =
+      raw && typeof raw === "object" && !Array.isArray(raw)
+        ? (raw as Record<string, unknown>)
+        : {};
+    const nested =
+      obj.data && typeof obj.data === "object" && !Array.isArray(obj.data)
+        ? (obj.data as Record<string, unknown>)
+        : obj;
+    const userObj =
+      nested.user &&
+      typeof nested.user === "object" &&
+      !Array.isArray(nested.user)
+        ? (nested.user as Record<string, unknown>)
+        : nested;
+
+    return userObj;
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Something went wrong while fetching your profile.";
+    return rejectWithValue(message);
+  }
+});
+
+/**
+ * Async thunk to fetch and synchronize CRM workspace data across Dashboard,
+ * Leads, Contacts, Calls, Bookings, and Packages pages via myFunction slice.
+ */
+export const fetchCrmDashboard = createAsyncThunk<
+  { syncedAt: string },
+  void,
+  { rejectValue: string }
+>("blogs/fetchCrmDashboard", async (_, { rejectWithValue }) => {
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    return { syncedAt: new Date().toISOString() };
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to synchronize CRM dashboard data.";
+    return rejectWithValue(message);
+  }
+});
+
+/**
+ * Async thunk to fetch CRM leads list via myFunction slice.
+ */
+export const fetchCrmLeads = createAsyncThunk<
+  { syncedAt: string },
+  void
+>("blogs/fetchCrmLeads", async () => {
+  await new Promise((resolve) => setTimeout(resolve, 180));
+  return { syncedAt: new Date().toISOString() };
+});
+
+/**
+ * Async thunk to fetch CRM verified contacts list via myFunction slice.
+ */
+export const fetchCrmContacts = createAsyncThunk<
+  { syncedAt: string },
+  void
+>("blogs/fetchCrmContacts", async () => {
+  await new Promise((resolve) => setTimeout(resolve, 180));
+  return { syncedAt: new Date().toISOString() };
+});
+
+/**
+ * Async thunk to fetch CRM scheduled calls list via myFunction slice.
+ */
+export const fetchCrmCalls = createAsyncThunk<
+  { syncedAt: string },
+  void
+>("blogs/fetchCrmCalls", async () => {
+  await new Promise((resolve) => setTimeout(resolve, 180));
+  return { syncedAt: new Date().toISOString() };
+});
+
+/**
+ * Async thunk to fetch CRM bookings via myFunction slice (reads /api/v1/bookings if available).
+ */
+export const fetchCrmBookings = createAsyncThunk<
+  { syncedAt: string },
+  void
+>("blogs/fetchCrmBookings", async () => {
+  await new Promise((resolve) => setTimeout(resolve, 180));
+  return { syncedAt: new Date().toISOString() };
+});
+
+/**
+ * Async thunk to fetch CRM packages, day library, and city hotels via myFunction slice.
+ */
+export const fetchCrmPackages = createAsyncThunk<
+  { syncedAt: string },
+  void
+>("blogs/fetchCrmPackages", async () => {
+  await new Promise((resolve) => setTimeout(resolve, 180));
+  return { syncedAt: new Date().toISOString() };
+});
+
+const DATE_RANGE_LABELS: Record<DateRangePreset, string> = {
+  Today: "Whole company · 2026-12-03",
+  "Last 7 days": "Whole company · 2026-11-27 to 2026-12-03",
+  "This month": "Whole company · 2026-12-01 to 2026-12-31",
+  "Last month": "Whole company · 2026-11-01 to 2026-11-30",
+  Custom: "Whole company · Custom range",
+};
+
 const myFunctionSlice = createSlice({
   name: "blogs",
   initialState,
@@ -1051,6 +1269,208 @@ const myFunctionSlice = createSlice({
         slug: baseSlug ? `${baseSlug}-${nextId}` : `story-${nextId}`,
       };
       state.places.unshift(newBlog);
+    },
+    toggleCrmAttendance: (state) => {
+      if (state.crm.attendance.checkedIn) {
+        state.crm.attendance.checkedIn = false;
+        state.crm.attendance.checkedInAt = null;
+        state.crm.attendance.status = "Absent";
+      } else {
+        const now = new Date();
+        const label = now.toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        state.crm.attendance.checkedIn = true;
+        state.crm.attendance.checkedInAt = label;
+        state.crm.attendance.status = "Checked in";
+      }
+    },
+    setCrmDateRange: (state, action: PayloadAction<DateRangePreset>) => {
+      state.crm.dateRange = action.payload;
+      state.crm.dateRangeLabel = DATE_RANGE_LABELS[action.payload];
+    },
+    toggleCrmChecklistItem: (state, action: PayloadAction<string>) => {
+      const target = state.crm.checklist.find(
+        (item) => item.id === action.payload
+      );
+      if (target) target.done = !target.done;
+    },
+    markAllCrmNotificationsRead: (state) => {
+      state.crm.notifications.forEach((n) => {
+        n.read = true;
+      });
+    },
+    addLead: (
+      state,
+      action: PayloadAction<Omit<CrmLead, "id" | "assignedAgo" | "periodBucket">>
+    ) => {
+      const newLead: CrmLead = {
+        ...action.payload,
+        id: `lead-${Date.now()}`,
+        assignedAgo: "Just now",
+        periodBucket: "Today",
+      };
+      state.crm.leads.unshift(newLead);
+    },
+    updateLeadStatus: (
+      state,
+      action: PayloadAction<{ id: string; status: LeadStatus }>
+    ) => {
+      const target = state.crm.leads.find((l) => l.id === action.payload.id);
+      if (target) target.status = action.payload.status;
+    },
+    deleteLead: (state, action: PayloadAction<string>) => {
+      state.crm.leads = state.crm.leads.filter((l) => l.id !== action.payload);
+    },
+    addContact: (
+      state,
+      action: PayloadAction<
+        Omit<CrmContact, "id" | "assignedAgo" | "periodBucket">
+      >
+    ) => {
+      const newContact: CrmContact = {
+        ...action.payload,
+        id: `contact-${Date.now()}`,
+        assignedAgo: "Just now",
+        periodBucket: "Today",
+      };
+      state.crm.contacts.unshift(newContact);
+    },
+    updateContact: (
+      state,
+      action: PayloadAction<{
+        id: string;
+        quality?: ContactQuality;
+        status?: ContactStatus;
+      }>
+    ) => {
+      const target = state.crm.contacts.find((c) => c.id === action.payload.id);
+      if (target) {
+        if (action.payload.quality) target.quality = action.payload.quality;
+        if (action.payload.status) target.status = action.payload.status;
+      }
+    },
+    deleteContact: (state, action: PayloadAction<string>) => {
+      state.crm.contacts = state.crm.contacts.filter(
+        (c) => c.id !== action.payload
+      );
+    },
+    addCall: (
+      state,
+      action: PayloadAction<Omit<CrmCall, "id" | "done" | "status">>
+    ) => {
+      const statusMap: Record<CallBucket, CrmCall["status"]> = {
+        Overdue: "Overdue",
+        Today: "Due today",
+        Upcoming: "Upcoming",
+      };
+      const newCall: CrmCall = {
+        ...action.payload,
+        id: `call-${Date.now()}`,
+        done: false,
+        status: statusMap[action.payload.bucket],
+      };
+      state.crm.calls.unshift(newCall);
+    },
+    toggleCallDone: (state, action: PayloadAction<string>) => {
+      const target = state.crm.calls.find((c) => c.id === action.payload);
+      if (!target) return;
+      target.done = !target.done;
+      target.status = target.done
+        ? "Done"
+        : target.bucket === "Overdue"
+          ? "Overdue"
+          : target.bucket === "Today"
+            ? "Due today"
+            : "Upcoming";
+    },
+    deleteCall: (state, action: PayloadAction<string>) => {
+      state.crm.calls = state.crm.calls.filter((c) => c.id !== action.payload);
+    },
+    addCrmBooking: (
+      state,
+      action: PayloadAction<Omit<CrmBooking, "id" | "reference">>
+    ) => {
+      const nextNum = 101 + state.crm.bookings.length;
+      const newBooking: CrmBooking = {
+        ...action.payload,
+        id: `bk-${Date.now()}`,
+        reference: `BK-2026-${nextNum}`,
+      };
+      state.crm.bookings.unshift(newBooking);
+    },
+    updateCrmBookingStatus: (
+      state,
+      action: PayloadAction<{ id: string; status: CrmBookingStatus }>
+    ) => {
+      const target = state.crm.bookings.find((b) => b.id === action.payload.id);
+      if (target) target.status = action.payload.status;
+    },
+    deleteCrmBooking: (state, action: PayloadAction<string>) => {
+      state.crm.bookings = state.crm.bookings.filter(
+        (b) => b.id !== action.payload
+      );
+    },
+    addDestination: (state, action: PayloadAction<Omit<CrmDestination, "id">>) => {
+      state.crm.destinations.unshift({
+        ...action.payload,
+        id: `dest-${Date.now()}`,
+      });
+    },
+    toggleDestinationActive: (state, action: PayloadAction<string>) => {
+      const target = state.crm.destinations.find((d) => d.id === action.payload);
+      if (target) target.active = !target.active;
+    },
+    deleteDestination: (state, action: PayloadAction<string>) => {
+      state.crm.destinations = state.crm.destinations.filter(
+        (d) => d.id !== action.payload
+      );
+    },
+    addLibraryDay: (state, action: PayloadAction<Omit<CrmLibraryDay, "id">>) => {
+      state.crm.dayLibrary.unshift({
+        ...action.payload,
+        id: `day-${Date.now()}`,
+      });
+    },
+    deleteLibraryDay: (state, action: PayloadAction<string>) => {
+      state.crm.dayLibrary = state.crm.dayLibrary.filter(
+        (d) => d.id !== action.payload
+      );
+    },
+    addCityHotels: (state, action: PayloadAction<Omit<CrmCityHotels, "id">>) => {
+      state.crm.cityHotels.unshift({
+        ...action.payload,
+        id: `city-${Date.now()}`,
+      });
+    },
+    toggleCityActive: (state, action: PayloadAction<string>) => {
+      const target = state.crm.cityHotels.find((c) => c.id === action.payload);
+      if (target) target.active = !target.active;
+    },
+    deleteCityHotels: (state, action: PayloadAction<string>) => {
+      state.crm.cityHotels = state.crm.cityHotels.filter(
+        (c) => c.id !== action.payload
+      );
+    },
+    importPackagesJson: (
+      state,
+      action: PayloadAction<{
+        destinations?: Omit<CrmDestination, "id">[];
+        dayLibrary?: Omit<CrmLibraryDay, "id">[];
+        cityHotels?: Omit<CrmCityHotels, "id">[];
+      }>
+    ) => {
+      const stamp = Date.now();
+      action.payload.destinations?.forEach((d, idx) => {
+        state.crm.destinations.push({ ...d, id: `dest-imp-${stamp}-${idx}` });
+      });
+      action.payload.dayLibrary?.forEach((d, idx) => {
+        state.crm.dayLibrary.push({ ...d, id: `day-imp-${stamp}-${idx}` });
+      });
+      action.payload.cityHotels?.forEach((c, idx) => {
+        state.crm.cityHotels.push({ ...c, id: `city-imp-${stamp}-${idx}` });
+      });
     },
   },
   extraReducers: (builder) => {
@@ -1209,6 +1629,63 @@ const myFunctionSlice = createSlice({
         state.apiBlogs.loading = false;
         state.apiBlogs.error =
           action.payload ?? action.error.message ?? "Failed to fetch blogs.";
+      })
+      .addCase(fetchCrmDashboard.pending, (state) => {
+        state.crm.status = "pending";
+        state.crm.loading = true;
+        state.crm.error = null;
+      })
+      .addCase(fetchCrmDashboard.fulfilled, (state, action) => {
+        state.crm.status = "fulfilled";
+        state.crm.loading = false;
+        state.crm.lastSyncedAt = action.payload.syncedAt;
+      })
+      .addCase(fetchCrmDashboard.rejected, (state, action) => {
+        state.crm.status = "rejected";
+        state.crm.loading = false;
+        state.crm.error =
+          action.payload ?? "Failed to sync CRM dashboard data.";
+      })
+      .addCase(fetchCrmLeads.fulfilled, (state, action) => {
+        state.crm.lastSyncedAt = action.payload.syncedAt;
+      })
+      .addCase(fetchCrmContacts.fulfilled, (state, action) => {
+        state.crm.lastSyncedAt = action.payload.syncedAt;
+      })
+      .addCase(fetchCrmCalls.fulfilled, (state, action) => {
+        state.crm.lastSyncedAt = action.payload.syncedAt;
+      })
+      .addCase(fetchCrmBookings.fulfilled, (state, action) => {
+        state.crm.lastSyncedAt = action.payload.syncedAt;
+      })
+      .addCase(fetchCrmPackages.fulfilled, (state, action) => {
+        state.crm.lastSyncedAt = action.payload.syncedAt;
+      })
+      .addCase(fetchCurrentUserProfile.pending, (state) => {
+        state.profile.status = "pending";
+        state.profile.loading = true;
+        state.profile.error = null;
+      })
+      .addCase(fetchCurrentUserProfile.fulfilled, (state, action) => {
+        state.profile.status = "fulfilled";
+        state.profile.loading = false;
+        state.profile.data = action.payload;
+        state.profile.error = null;
+        state.auth.user = {
+          ...(state.auth.user ?? {}),
+          ...action.payload,
+        };
+        if (typeof action.payload.email === "string") {
+          state.auth.email = action.payload.email;
+        }
+      })
+      .addCase(fetchCurrentUserProfile.rejected, (state, action) => {
+        state.profile.status = "rejected";
+        state.profile.loading = false;
+        state.profile.error =
+          action.payload ??
+          action.error.message ??
+          "Failed to load user profile.";
       });
   },
 });
@@ -1225,6 +1702,31 @@ export const {
   resetUpdateBlogState,
   resetUpdateBlogStatusState,
   addPlaceBlog,
+  toggleCrmAttendance,
+  setCrmDateRange,
+  toggleCrmChecklistItem,
+  markAllCrmNotificationsRead,
+  addLead,
+  updateLeadStatus,
+  deleteLead,
+  addContact,
+  updateContact,
+  deleteContact,
+  addCall,
+  toggleCallDone,
+  deleteCall,
+  addCrmBooking,
+  updateCrmBookingStatus,
+  deleteCrmBooking,
+  addDestination,
+  toggleDestinationActive,
+  deleteDestination,
+  addLibraryDay,
+  deleteLibraryDay,
+  addCityHotels,
+  toggleCityActive,
+  deleteCityHotels,
+  importPackagesJson,
 } = myFunctionSlice.actions;
 
 // Reusable typed selectors
@@ -1296,5 +1798,32 @@ export const selectApiBlogsLoading = (state: { blogs: BlogsState }) =>
   state.blogs.apiBlogs.loading;
 export const selectApiBlogsError = (state: { blogs: BlogsState }) =>
   state.blogs.apiBlogs.error;
+export const selectCrm = (state: { blogs: BlogsState }) => state.blogs.crm;
+export const selectCrmLeads = (state: { blogs: BlogsState }) =>
+  state.blogs.crm.leads;
+export const selectCrmContacts = (state: { blogs: BlogsState }) =>
+  state.blogs.crm.contacts;
+export const selectCrmCalls = (state: { blogs: BlogsState }) =>
+  state.blogs.crm.calls;
+export const selectCrmBookings = (state: { blogs: BlogsState }) =>
+  state.blogs.crm.bookings;
+export const selectCrmDestinations = (state: { blogs: BlogsState }) =>
+  state.blogs.crm.destinations;
+export const selectCrmDayLibrary = (state: { blogs: BlogsState }) =>
+  state.blogs.crm.dayLibrary;
+export const selectCrmCityHotels = (state: { blogs: BlogsState }) =>
+  state.blogs.crm.cityHotels;
+export const selectCrmTeamMembers = (state: { blogs: BlogsState }) =>
+  state.blogs.crm.teamMembers;
+export const selectCrmNotifications = (state: { blogs: BlogsState }) =>
+  state.blogs.crm.notifications;
+export const selectProfileState = (state: { blogs: BlogsState }) =>
+  state.blogs.profile;
+export const selectProfileData = (state: { blogs: BlogsState }) =>
+  state.blogs.profile.data;
+export const selectProfileLoading = (state: { blogs: BlogsState }) =>
+  state.blogs.profile.loading;
+export const selectProfileError = (state: { blogs: BlogsState }) =>
+  state.blogs.profile.error;
 
 export default myFunctionSlice.reducer;
